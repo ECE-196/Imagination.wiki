@@ -1,0 +1,11 @@
+{insert image of IB}
+
+You have been given an **Imagination Board** as part of the *EnVision Tools for Imagination* catalog of electronics and tutorials related to expanding your knowledge of Embedded Systems, Programming, Electrical Engineering, etc.
+
+The **Imagination Board** (IB) is a general purpose microcontroller board with an **ESP32-S3**, motor drivers, an IMU, etc.
+
+For this class, you will use the IB to learn some new skills to further prepare for your final project.
+
+We'll begin by guiding you through a simple project to get you started.
+
+Continue to [Tutorial]().
