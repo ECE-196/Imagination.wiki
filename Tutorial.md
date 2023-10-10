@@ -274,7 +274,8 @@ Our code is completely interrupt driven, so the `loop` function need not be popu
 At this point, we have completed half of the system!
 
 ```mermaid
-subgraph "Imagination Board"
+graph LR
+    subgraph "Imagination Board"
         subgraph "Front End"
             A2(LED)
         end
@@ -288,7 +289,6 @@ subgraph "Imagination Board"
         B2 --> C2 --> D2 --> A2
         D2 --> B2
     end
-end
 ```
 
 # App
