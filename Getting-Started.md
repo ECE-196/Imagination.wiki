@@ -8,4 +8,12 @@ For this class, you will use the IB to learn some new skills to further prepare 
 
 We'll begin by guiding you through a simple project to get you started.
 
+# Arduino
+
+We are migrating from CircuitPython to the Arduino C ecosystem.
+
+You may be familiar with this from a previous class, nonetheless, it can be downloaded [here](https://www.arduino.cc/en/software).
+
+The Arduino website has lot's of great resources for learning about embedded development.
+
 Continue to [Tutorial]().
