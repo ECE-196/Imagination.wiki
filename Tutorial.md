@@ -10,8 +10,12 @@ graph TD
 
         subgraph "Back End"
             C1(Callbacks) --> D1
-            D1(Logic) --> A1, E1
-            E1(Serial) --> A2, B1, D1
+            D1(Logic) --> A1
+            D1 --> E1
+            E1(Serial)
+            E1 --> A2
+            E1 --> B1
+            E1 --> D1
         end
     end
 
