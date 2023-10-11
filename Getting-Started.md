@@ -6,14 +6,14 @@ The **Imagination Board** (IB) is a general purpose microcontroller board with a
 
 For this class, you will use the IB to learn some new skills to further prepare for your final project.
 
-We'll begin by guiding you through a simple project to get you started.
+We will begin by guiding you through a simple project to get you started.
 
-# Arduino
+## Software
 
-We are migrating from CircuitPython to the Arduino C ecosystem.
+We will be migrating from CircuitPython to the Arduino C ecosystem.
 
-You may be familiar with this from a previous class, nonetheless, it can be downloaded [here](https://www.arduino.cc/en/software).
+Download the Arduino software [here](https://www.arduino.cc/en/software).
 
-The Arduino website has lot's of great resources for learning about embedded development.
+If you are unfamiliar with Arduino, the official [Arduino website](https://www.arduino.cc/reference/en/) contains great  resources for learning about embedded development. You may also want to take a look at the [reference page](https://www.arduino.cc/reference/en/) for help with Arduino's syntax and language.
 
 Continue to [Tutorial](https://github.com/ECE-196/Imagination/wiki/Tutorial).
