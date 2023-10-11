@@ -16,4 +16,4 @@ You may be familiar with this from a previous class, nonetheless, it can be down
 
 The Arduino website has lot's of great resources for learning about embedded development.
 
-Continue to [Tutorial]().
+Continue to [Tutorial](https://github.com/ECE-196/Imagination/wiki/Tutorial).

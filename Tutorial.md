@@ -46,7 +46,7 @@ So let's get started.
 
 We'll start simple, and just make a user controllable LED blink once per second.
 
-On the IB, the pin of the LED we will use is `14`, refer to the [schematic]() to see other pin definitions.
+On the IB, the pin of the LED we will use is `14`, refer to the [schematic](https://github.com/ECE-196/Imagination/blob/main/Imagination%20Board%20Sch.pdf) to see other pin definitions.
 
 Here is the code:
 
@@ -625,4 +625,4 @@ You now know how to:
 
 You are now ready for your challenge!
 
-Continue to [Challenge]().
+Continue to [Challenge](https://github.com/ECE-196/Imagination/wiki/Challenge).
