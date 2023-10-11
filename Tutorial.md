@@ -344,7 +344,7 @@ def __init__(self):
     ttk.Button(self, text='Disconnect', default='active').pack()
 ```
 
-![Alt text](images/first-window.png)
+![](images/first-window.png)
 
 What a nice simple app.
 
@@ -481,3 +481,148 @@ def send_invalid(self):
     self.ser.write(bytes([0x10]))
 ```
 
+This is pretty great, but we haven't used the response from the IB yet, you'll notice clicking the *Send Invalid* button does nothing.
+
+We should standardize writing to the serial port by making one `write` function that all callbacks use.
+
+First add this import for displaying an alert:
+
+```python
+from tkinter.messagebox import showerror
+```
+
+Then define the same constants as in our firmware on the IB:
+
+```python
+S_OK: int = 0xaa
+S_ERR: int = 0xff
+```
+
+And finally add the `write` function to `App`:
+
+```python
+def write(self, b: bytes):
+    try:
+        self.ser.write(b)
+        if int.from_bytes(self.ser.read()) == S_ERR:
+            showerror('Device Error', 'The device reported an invalid command.')
+    except SerialException:
+        showerror('Serial Error', 'Write failed.')
+```
+
+Now we can change our callbacks that wrote to the serial port to use this:
+
+```python
+def update_led(self):
+    self.write(bytes([self.led.get()]))
+                
+def send_invalid(self):
+    self.write(bytes([0x10]))
+```
+
+And now these will properly handle an `S_ERR` response.
+
+![](images/alert.png)
+
+## Safe Resource Acquisition
+
+Another thing we need to do is make sure our serial port is properly closed when our app exits.
+
+We can achieve this by allowing `App` to be constructed in a managed context.
+
+This is what the [with](https://docs.python.org/3/reference/compound_stmts.html#with) keyword is for in Python.
+
+To add this support to `App`, we add these functions:
+
+```python
+def __enter__(self):
+    return self
+
+def __exit__(self, *_):
+    self.disconnect()
+```
+
+And change our main code to guarantee resource release:
+
+```python
+if __name__ == '__main__':
+    with App() as app:
+        app.mainloop()
+```
+
+## Threading
+
+Right now, if any serial code gets stuck or just takes a long time, our UI will freeze for that time.
+
+To avoid this, we need to make sure all registered callbacks spawn [detached thread](https://www.youtube.com/watch?v=-i8Kzuwr4T4).
+
+We can make a helper [decorator](https://peps.python.org/pep-0318/) that we can use to mark any functions we want to be spawned in a detached thread:
+
+```python
+from threading import Thread, Lock # we'll use Lock later ;)
+
+def detached_callback(f):
+    return lambda *args, **kwargs: Thread(target=f, args=args, kwargs=kwargs).start()
+```
+
+> Don't worry too hard about understanding this decorator, just know it coerces the function it's applied to into being spawned *into a thread* upon invocation.
+
+This decorator can be applied to our callbacks like so:
+
+```python
+@detached_callback
+def update_led(self):
+    self.write(bytes([self.led.get()]))
+```
+
+We have one final problem to solve...
+
+It is now possible that multiple threads could try to use the serial port at once, this would cause [undefined behavior](https://en.wikipedia.org/wiki/Undefined_behavior) in the form of a [race condition](https://en.wikipedia.org/wiki/Race_condition).
+
+To solve this, we need to wrap the `Serial` object in a [lock](https://docs.python.org/3/library/threading.html#threading.Lock).
+
+We can do this by creating a new type, `LockedSerial`:
+
+```python
+class LockedSerial(Serial):
+    _lock: Lock = Lock()
+    
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        
+    def read(self, size=1) -> bytes:
+        with self._lock:
+            return super().read(size)
+        
+    def write(self, b: bytes, /) -> int | None:
+        with self._lock:
+            super().write(b)
+            
+    def close(self):
+        with self._lock:
+            super().close()
+```
+
+Our custom type inherits from `Serial` and overrides the member functions we use with a lock acquisition of the super's implementation.
+
+Effectively, our type behaves *exactly like the `Serial` type* but with a lock around every function call.
+
+Now replace every use of the `Serial` type with `LockedSerial`.
+
+# What Just Happened
+
+Ok! That was a lot! But i'm glad you made it :\)
+
+You now know how to:
+- write interrupt driven firmware
+- use the serial peripheral
+- digital communication between two devices
+  - validate data
+- create user interfaces with Python
+  - interaction between front and back end
+- threading
+  - locks
+
+You are now ready for your challenge!
+
+Continue to [Challenge]().
