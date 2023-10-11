@@ -67,7 +67,7 @@ void loop() {
 
 The `setup` function runs once on boot.
 
-The `loop` function is run over and over again forever.
+The `loop` function runs over and over again forever.
 
 # Hello, World!
 
@@ -138,9 +138,9 @@ So let's define a function we want to be called when that event is triggered (we
 void on_receive(void* event_handler_arg, esp_event_base_t event_base, int32_t event_id, void* event_data) { ... }
 ```
 
-The arguments of this function are defined by the type `esp_event_handler_t`. You can refer to Espressif's [documentation](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/system/esp_event.html) to see more.
+> The arguments of this function are defined by the type `esp_event_handler_t`. You can refer to Espressif's [documentation](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/system/esp_event.html) to see more.
 
-Then, we register the interrupt with the `USBSerial` resource in our `setup()` like so:
+Then, we register the interrupt with the `USBSerial` peripheral in our `setup()` like so:
 
 ```c
 void setup() {
@@ -202,7 +202,7 @@ Ok! This is cool! But...
 
 ## Validation
 
-What if we send an invalid byte? How could the app know? It should know, right?
+What if we send an invalid byte? How could the app know? It *should* know, right?
 
 Validation is an important consideration when developing communication systems. So let's add it.
 
@@ -292,4 +292,192 @@ graph LR
 ```
 
 # App
+
+Time for the other half...
+
+This is going to be a lot, not gonna lie this is going to go pretty deep.
+
+We need to write code that does the following:
+ - Renders the UI
+ - Handles the serial port
+ - Connects the UI and serial together
+
+This may seem trivial at first, but you must realize that Python - by default - is single threaded. This means if we make a *Button* that sends a message over serial, *by default* the UI will be **frozen** until that serial code is done executing.
+
+This is bad, we don't like this, so we will need to take care to design our app with *concurrency* in mind.
+
+## UI
+
+Let's start easy and just set up a simple UI.
+
+We will be using [Tkinter](https://docs.python.org/3/library/tkinter.html) for this app.
+
+We start by creating the object that represents our Tkinter session:
+
+```python
+import tkinter as tk
+import tkinter.ttk as ttk
+
+class App(tk.Tk):
+    def __init__(self):
+        super().__init__()
+        
+        self.title("LED Blinker")
+
+if __name__ == '__main__':
+    app = App()
+    app.mainloop()
+```
+
+Ok this is pretty neat, when you run this program you should see an empty window appear.
+
+Let's add our UI elements (called "widgets" in Tkinter):
+
+```python
+def __init__(self):
+    super().__init__()
+    
+    self.title("LED Blinker")
+
+    ttk.Checkbutton(self, text='Toggle LED').pack()
+    ttk.Button(self, text='Send Invalid').pack()
+    ttk.Button(self, text='Disconnect', default='active').pack()
+```
+
+![Alt text](images/first-window.png)
+
+What a nice simple app.
+
+We have:
+ - a checkbox to toggle the LED
+ - a button to test sending an invalid byte
+ - a disconnect button
+
+## Backend
+
+We now need to implement the missing backend components.
+
+*How* do we run code when the checkbox is checked or unchecked?
+
+Well, `ttk.CheckButton` has two more kwargs: `variable` and `command`.
+
+It will set the passed `variable` to the state of the checkbox on change, and call the passed `command` on change.
+
+We need to create both of those though, let's start with the `variable`:
+
+```python
+self.led = tk.BooleanVar()
+
+ttk.Checkbutton(self, text='Toggle LED', variable=self.led, command=self.update_led).pack()
+ttk.Button(self, text='Send Invalid').pack()
+ttk.Button(self, text='Disconnect', default='active').pack()
+```
+
+We create a member variable `led` that represents the state of the checkbox. It is a special Tkinter variable type that can be mutated and observed by Tkinter widgets.
+
+> We need `led` to be a member variable, so we can access it throughout the lifetime of our `App` instance, even after the constructor finishes.
+
+We also need to create the function `self.update_led()`:
+
+```python
+def update_led(self):
+    value = self.led.get()
+
+    # send `value` somehow??
+```
+
+Hmm... so how can we send our message?
+
+We need to have access to the serial port in our app. Well, just like `led`, we can make a member variable of type `Serial`.
+
+We can change our `App` class:
+
+```python
+class App(tk.Tk):
+    ser: Serial
+
+    def __init__(self):
+        ...
+```
+
+Oh... but, how do we connect to the serial device? We can't just hardcode `/your/port` because it changes all the time.
+
+We need to create a menu the user can select their port from and then connect.
+
+Let's make another class called `SerialPortal` that provides this functionality:
+
+```python
+from serial import Serial
+from serial.tools.list_ports import comports
+
+class SerialPortal(tk.Toplevel):
+    def __init__(self, parent: App):
+        super().__init__(parent)
+        
+        self.parent = parent
+        self.parent.withdraw() # hide App until connected
+        
+        ttk.OptionMenu(self, parent.port, '', *[d.device for d in comports()]).pack()
+        ttk.Button(self, text='Connect', command=self.connect, default='active').pack()
+        
+    def connect(self):
+        self.parent.connect()
+        self.destroy()
+        self.parent.deiconify() # reveal App
+```
+
+...and add the new popup window, a `connect` function and `port` variable to `App`:
+
+```python
+class App(tk.Tk):
+    ser: Serial
+    
+    def __init__(self):
+        super().__init__()
+        
+        self.title("LED Blinker")
+        
+        self.port = tk.StringVar() # add this
+        self.led = tk.BooleanVar()
+        
+        ttk.Checkbutton(self, text='Toggle LED', variable=self.led, command=self.update_led).pack()
+        ttk.Button(self, text='Send Invalid').pack()
+        ttk.Button(self, text='Disconnect', default='active').pack()
+        
+        SerialPortal(self) # and this
+
+    # and finally this
+    def connect(self):
+        self.ser = Serial(self.port.get())
+
+    def update_led(self):
+        value = self.led.get()
+
+        # send `value` somehow??
+```
+
+Ok cool, now we can fill in `update_led`:
+
+```python
+def update_led(self):
+    self.ser.write(bytes([self.led.get()]))
+```
+
+At this point, checking the LED checkbox should toggle the LED!
+
+But there is still more to do...
+
+---
+
+Let's finish the backend for the *Send Invalid* and *Disconnect* buttons:
+
+```python
+def disconnect(self):
+    self.ser.close()
+        
+    SerialPortal(self) # display portal to reconnect
+
+def send_invalid(self):
+    self.ser.write(bytes([0x10]))
+```
 
