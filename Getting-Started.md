@@ -1,4 +1,4 @@
-{insert image of IB}
+![](images/imagination-board.jpeg)
 
 You have been given an **Imagination Board** as part of the *EnVision Tools for Imagination* catalog of electronics and tutorials related to expanding your knowledge of Embedded Systems, Programming, Electrical Engineering, etc.
 

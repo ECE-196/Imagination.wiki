@@ -504,7 +504,7 @@ And finally add the `write` function to `App`:
 def write(self, b: bytes):
     try:
         self.ser.write(b)
-        if int.from_bytes(self.ser.read()) == S_ERR:
+        if int.from_bytes(self.ser.read(), 'big') == S_ERR:
             showerror('Device Error', 'The device reported an invalid command.')
     except SerialException:
         showerror('Serial Error', 'Write failed.')
