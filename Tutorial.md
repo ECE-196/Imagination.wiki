@@ -314,6 +314,12 @@ Let's start easy and just set up a simple UI.
 
 We will be using [Tkinter](https://docs.python.org/3/library/tkinter.html) for this app.
 
+To install it in your active Python environment, run:
+
+```
+python -m pip install tk
+```
+
 We start by creating the object that represents our Tkinter session:
 
 ```python
