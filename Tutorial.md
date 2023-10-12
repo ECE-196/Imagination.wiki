@@ -105,6 +105,8 @@ python -m pip install pyserial
 You can now open a Python file or REPL and write/run the following code:
 
 ```python
+from serial import Serial, SerialException
+
 with Serial('/your/port', 9600) as ser:
     while True:
         print(ser.readline().decode())
