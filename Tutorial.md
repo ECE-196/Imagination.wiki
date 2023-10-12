@@ -44,7 +44,7 @@ So let's get started.
 
 # Driving an LED
 
-We'll start simple, and just make a user controllable LED blink once per second.
+We'll start simple, and just make a user controllable LED blink once per second. Before you begin, make sure that your Board is configured to the ESP32S3 Dev Module.
 
 On the IB, the pin of the LED we will use is `14`, refer to the [schematic](https://github.com/ECE-196/Imagination/blob/main/Imagination%20Board%20Sch.pdf) to see other pin definitions.
 
