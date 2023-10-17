@@ -16,4 +16,8 @@ Download the Arduino software [here](https://www.arduino.cc/en/software).
 
 If you are unfamiliar with Arduino, the official [Arduino website](https://www.arduino.cc/reference/en/) contains great  resources for learning about embedded development. You may also want to take a look at the [reference page](https://www.arduino.cc/reference/en/) for help with Arduino's syntax and language.
 
+## Hardware issues
+- The IMU is known to not work
+- If you have trouble flashing the board, try going in bootloader mode: hold the BOOT button, press and release the RST button, and then release the BOOT button.
+
 Continue to [Tutorial](https://github.com/ECE-196/Imagination/wiki/Tutorial).

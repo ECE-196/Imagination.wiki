@@ -44,7 +44,7 @@ So let's get started.
 
 # Driving an LED
 
-We'll start simple, and just make a user controllable LED blink once per second.
+We'll start simple, and just make a user controllable LED blink once per second. Before you begin, make sure that your Board is configured to the ESP32S3 Dev Module.
 
 On the IB, the pin of the LED we will use is `14`, refer to the [schematic](https://github.com/ECE-196/Imagination/blob/main/Imagination%20Board%20Sch.pdf) to see other pin definitions.
 
@@ -105,6 +105,8 @@ python -m pip install pyserial
 You can now open a Python file or REPL and write/run the following code:
 
 ```python
+from serial import Serial, SerialException
+
 with Serial('/your/port', 9600) as ser:
     while True:
         print(ser.readline().decode())
@@ -311,6 +313,7 @@ This is bad, we don't like this, so we will need to take care to design our app 
 Let's start easy and just set up a simple UI.
 
 We will be using [Tkinter](https://docs.python.org/3/library/tkinter.html) for this app.
+
 
 We start by creating the object that represents our Tkinter session:
 
